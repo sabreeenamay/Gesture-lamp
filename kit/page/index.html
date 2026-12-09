@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>REVAMP Lamp · Local studio</title>
-  <link rel="stylesheet" href="/page/page.css?v=5">
+  <link rel="stylesheet" href="/page/page.css?v=6">
   <script type="module" src="/page/page.js?v=2"></script>
+  <script type="module" src="/page/inputs.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,7 +23,7 @@
         <textarea id="description" class="lede" rows="3" maxlength="600" required
           placeholder="Breathe purple every 3 seconds" aria-describedby="command-example"></textarea>
         <div class="command-actions">
-          <p class="hint" id="command-example">Try a color, a brightness, a gradual brightening, breathing, or blinking pattern, or “Turn off.”</p>
+          <p class="hint" id="command-example">Try “Brighten faster when I wave faster,” “Breathe purple every 3 seconds,” or “Turn off.”</p>
           <button type="submit" id="apply-behavior" class="primary">Apply behavior</button>
         </div>
         <p class="hint" id="command-status" role="status"></p>
@@ -36,6 +37,25 @@
         <p class="hint" id="notice" role="status"></p>
         <p class="hint error" id="error" role="alert" hidden></p>
         <div class="tools"><button id="run" class="primary">Restart</button><button id="stop">Stop</button></div>
+        <section id="live-inputs" aria-labelledby="inputs-heading">
+          <h3 class="label" id="inputs-heading">Camera and microphone</h3>
+          <div class="live-input-grid">
+            <div>
+              <button type="button" id="camera-input" aria-pressed="false">Enable camera</button>
+              <label for="motion-meter">Motion</label>
+              <meter id="motion-meter" min="0" max="1" value="0"></meter>
+              <video id="camera-preview" autoplay muted playsinline hidden aria-label="Local camera preview"></video>
+            </div>
+            <div>
+              <button type="button" id="microphone-input" aria-pressed="false">Enable microphone</button>
+              <label for="sound-meter">Loudness</label>
+              <meter id="sound-meter" min="0" max="1" value="0"></meter>
+            </div>
+          </div>
+          <button type="button" id="use-live-inputs">Use motion and sound</button>
+          <p class="hint">Movement or louder sounds make the lamp brighter. Camera frames and audio stay in this browser.</p>
+          <p class="hint" id="live-input-status" role="status"></p>
+        </section>
         <section id="guide" aria-labelledby="guide-heading">
           <h3 class="label" id="guide-heading">Connect your light bulb</h3>
           <p class="hint" id="guide-done" hidden></p>

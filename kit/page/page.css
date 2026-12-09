@@ -117,3 +117,10 @@ h2 { margin: 0; font-size: 1.05rem; font-weight: 500; letter-spacing: -.01em; }
   resize: vertical;
 }
 #command-status:empty { display: none; }
+
+#live-inputs { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+#live-inputs h3 { margin: 0 0 12px; }
+.live-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-bottom: 12px; }
+.live-input-grid label { display: block; margin-top: 8px; font-size: .8rem; }
+.live-input-grid meter { display: block; width: 100%; }
+#camera-preview { display: block; width: 100%; max-width: 240px; margin-top: 8px; border-radius: 2px; }
