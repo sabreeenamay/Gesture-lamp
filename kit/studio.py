@@ -10,12 +10,14 @@ import asyncio
 import importlib.util
 import inspect
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 
 from aiohttp import web
 
 import lamp as kit
+from commands import behavior_source
 
 HERE = Path(__file__).resolve().parent
 BEHAVIOR = HERE / "behavior.py"
@@ -202,6 +204,42 @@ def build(studio, port):
         have = request.query.get("have", "")
         return web.json_response(studio.state(int(have) if have.isdigit() else -1),
                                  headers={"Cache-Control": "no-store"})
+
+    @routes.post("/behavior")
+    async def change_behavior(request):
+        if not local(request):
+            raise web.HTTPForbidden()
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        command = body.get("command") if isinstance(body, dict) else None
+        if not isinstance(command, str) or not 1 <= len(command.strip()) <= 600:
+            return web.json_response({"error": "Describe a behavior in 1–600 characters."}, status=422)
+        try:
+            source = behavior_source(command.strip())
+        except ValueError as problem:
+            return web.json_response({"error": str(problem)}, status=422)
+        try:
+            current = BEHAVIOR.read_text() if BEHAVIOR.exists() else ""
+            if body.get("version") != studio.version or current != studio.source:
+                return web.json_response(
+                    {"error": "Behavior changed since this page loaded. Wait for the update, then try again."},
+                    status=409,
+                )
+            # Replace atomically so the watcher always reads a complete program.
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=BEHAVIOR.parent, delete=False) as file:
+                temporary = Path(file.name)
+                try:
+                    file.write(source)
+                    file.close()
+                    temporary.replace(BEHAVIOR)
+                finally:
+                    temporary.unlink(missing_ok=True)
+        except OSError:
+            return web.json_response({"error": "Could not save behavior.py. Check that the studio folder is writable."},
+                                     status=500)
+        return web.json_response({"ok": True})
 
     @routes.post("/run")
     async def run(request):
