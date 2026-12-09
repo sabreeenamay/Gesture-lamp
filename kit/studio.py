@@ -17,6 +17,7 @@ from pathlib import Path
 from aiohttp import web
 
 import lamp as kit
+import studio_inputs
 from commands import behavior_source
 
 HERE = Path(__file__).resolve().parent
@@ -197,13 +198,27 @@ def build(studio, port):
 
     @routes.get("/")
     async def index(request):
-        return web.FileResponse(PAGE / "index.html")
+        return web.FileResponse(PAGE / "index.html", headers={"Cache-Control": "no-cache"})
 
     @routes.get("/state")
     async def state(request):
         have = request.query.get("have", "")
         return web.json_response(studio.state(int(have) if have.isdigit() else -1),
                                  headers={"Cache-Control": "no-store"})
+
+    @routes.post("/inputs")
+    async def inputs(request):
+        if not local(request):
+            raise web.HTTPForbidden()
+        if request.content_type != "application/json":
+            raise web.HTTPUnsupportedMediaType()
+        if request.content_length is None or request.content_length > 256:
+            raise web.HTTPBadRequest()
+        try:
+            studio_inputs.update(await request.json())
+        except ValueError as problem:
+            return web.json_response({"error": str(problem)}, status=422)
+        return web.Response(status=204)
 
     @routes.post("/behavior")
     async def change_behavior(request):
