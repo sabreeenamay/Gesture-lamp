@@ -1,6 +1,8 @@
 const $ = id => document.getElementById(id);
 let version = -1;
 let busy = false;
+let commandEdited = false;
+let commandSavedAt = null;
 
 function drawLamps(lamps) {
   const row = $("lamps");
@@ -78,7 +80,11 @@ function draw(state) {
   if (state.version !== version && "code" in state) {
     version = state.version;
     $("title").firstChild.textContent = state.title;
-    $("description").textContent = state.description || "No description yet. The first line of behavior.py, in triple quotes, shows here.";
+    if (!commandEdited) $("description").value = state.description;
+    if (commandSavedAt !== null && version > commandSavedAt) {
+      commandSavedAt = null;
+      $("command-status").textContent = state.error ? "Saved. See the lamp error below." : "Saved to behavior.py.";
+    }
     $("code").textContent = state.code;
     document.title = `${state.title} · REVAMP Lamp`;
   }
@@ -117,6 +123,35 @@ async function post(path, body) {
   });
   return response.json();
 }
+
+$("description").addEventListener("input", () => { commandEdited = true; });
+$("behavior-command").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("apply-behavior");
+  const input = $("description");
+  const status = $("command-status");
+  if (busy) return;
+  if (version < 0) {
+    status.textContent = "Waiting for the studio to connect. Try again once it is running.";
+    status.classList.add("error");
+    return;
+  }
+  button.disabled = input.readOnly = busy = true;
+  status.textContent = "Saving behavior…";
+  status.classList.remove("error");
+  try {
+    const reply = await post("/behavior", {command: input.value, version});
+    if (reply.error) throw new Error(reply.error);
+    commandEdited = false;
+    commandSavedAt = version;
+    status.textContent = "Saved. Applying behavior…";
+  } catch (problem) {
+    status.textContent = problem.message || "Could not save behavior.";
+    status.classList.add("error");
+  } finally {
+    button.disabled = input.readOnly = busy = false;
+  }
+});
 
 $("run").addEventListener("click", () => post("/run"));
 $("stop").addEventListener("click", () => post("/stop"));

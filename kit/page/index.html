@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>REVAMP Lamp · Local studio</title>
-  <link rel="stylesheet" href="/page/page.css">
-  <script type="module" src="/page/page.js"></script>
+  <link rel="stylesheet" href="/page/page.css?v=5">
+  <script type="module" src="/page/page.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -17,8 +17,16 @@
     <section class="compose">
       <p class="label muted">Now running</p>
       <h1 id="title">Behavior<span>.</span></h1>
-      <p id="description" class="lede"></p>
-      <p class="hint">To change it, tell your coding agent what the lamp should do. It edits <code>behavior.py</code> and this page follows.</p>
+      <form id="behavior-command">
+        <label class="label muted" for="description">What should the lamp do?</label>
+        <textarea id="description" class="lede" rows="3" maxlength="600" required
+          placeholder="Breathe purple every 3 seconds" aria-describedby="command-example"></textarea>
+        <div class="command-actions">
+          <p class="hint" id="command-example">Try a color, a brightness, a gradual brightening, breathing, or blinking pattern, or “Turn off.”</p>
+          <button type="submit" id="apply-behavior" class="primary">Apply behavior</button>
+        </div>
+        <p class="hint" id="command-status" role="status"></p>
+      </form>
     </section>
     <div class="workspace">
       <section class="card" aria-labelledby="lamps-heading">
